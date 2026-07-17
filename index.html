@@ -1,0 +1,754 @@
+<title>Гулистон — цветочный бутик</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#0B1410; --bg2:#10201818; --panel:#0F1D16;
+    --ink:#F4EEDF; --dim:#AABBA9; --faint:#6E8272;
+    --rose:#E48AA6; --rose-deep:#C4557B; --gold:#D9A441; --jade:#4E8F6A;
+    --glass:rgba(244,238,223,.05); --line:rgba(244,238,223,.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:'Segoe UI',system-ui,-apple-system,sans-serif;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;overflow-x:hidden;
+    background-image:radial-gradient(1200px 800px at 80% -10%,rgba(78,143,106,.14),transparent 60%),
+                     radial-gradient(900px 700px at -10% 30%,rgba(196,85,123,.10),transparent 60%);}
+  ::selection{background:var(--rose-deep);color:#fff}
+
+  h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
+  .em{font-style:italic;color:var(--rose)}
+  .label{font-family:var(--sans);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .num{font-variant-numeric:tabular-nums}
+
+  #petals{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* ---------- header ---------- */
+  header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+    padding:14px clamp(16px,4vw,44px);
+    background:linear-gradient(rgba(11,20,16,.82),rgba(11,20,16,.55));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink)}
+  .logo b{font-family:var(--serif);font-weight:400;font-size:1.35rem;letter-spacing:.02em}
+  .logo span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+  nav{display:flex;gap:26px}
+  nav a{color:var(--dim);text-decoration:none;font-size:.86rem;letter-spacing:.04em;transition:color .25s}
+  nav a:hover,nav a:focus-visible{color:var(--rose)}
+  .cart-btn{position:relative;display:flex;align-items:center;gap:9px;background:var(--glass);border:1px solid var(--line);
+    color:var(--ink);border-radius:99px;padding:9px 18px;font-size:.86rem;cursor:pointer;transition:border-color .25s,transform .2s}
+  .cart-btn:hover{border-color:var(--rose);transform:translateY(-1px)}
+  .cart-btn .badge{background:var(--rose-deep);color:#fff;border-radius:99px;min-width:20px;height:20px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;padding:0 5px}
+  @media(max-width:760px){nav{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;
+    padding:120px 20px 80px;perspective:900px;overflow:hidden;z-index:1}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform;pointer-events:none}
+  .b1{width:52vmin;height:52vmin;left:6%;top:12%;background:radial-gradient(circle,rgba(228,138,166,.5),transparent 65%)}
+  .b2{width:64vmin;height:64vmin;right:2%;bottom:6%;background:radial-gradient(circle,rgba(78,143,106,.5),transparent 65%)}
+  .b3{width:34vmin;height:34vmin;right:22%;top:8%;background:radial-gradient(circle,rgba(217,164,65,.38),transparent 65%)}
+  .sprite{position:absolute;will-change:transform;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+  .hero-inner{position:relative;max-width:880px;will-change:transform}
+  .hero h1{font-size:clamp(2.6rem,7.2vw,5.4rem);margin:18px 0 22px}
+  .hero p.sub{color:var(--dim);max-width:34em;margin:0 auto 38px;font-size:1.06rem}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--rose-deep),var(--rose));
+    color:#fff;border:none;border-radius:99px;padding:16px 34px;font-size:1rem;font-family:var(--sans);
+    cursor:pointer;text-decoration:none;letter-spacing:.03em;
+    box-shadow:0 10px 34px rgba(196,85,123,.35);transition:transform .25s,box-shadow .25s}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 16px 44px rgba(196,85,123,.5)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--rose)}
+  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--faint);font-size:.72rem;
+    letter-spacing:.24em;text-transform:uppercase;animation:hint 2.4s ease-in-out infinite}
+  @keyframes hint{0%,100%{transform:translate(-50%,0);opacity:.7}50%{transform:translate(-50%,8px);opacity:1}}
+
+  /* ---------- zoom flythrough ---------- */
+  .zoom{position:relative;height:340vh;z-index:1}
+  .zoom-stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center;
+    perspective:800px;transform-style:preserve-3d;
+    background:radial-gradient(90vmin 90vmin at 50% 55%,rgba(196,85,123,.12),transparent 70%)}
+  .z-flower{position:absolute;left:50%;top:52%;width:min(74vmin,620px);will-change:transform,filter,opacity;
+    transform:translate(-50%,-50%) translateZ(-1200px)}
+  .z-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;
+    font-family:var(--serif);font-size:clamp(1.35rem,5.4vw,4rem);opacity:0;will-change:transform,opacity}
+  .z-cap small{display:block;font-family:var(--sans);font-size:.72rem;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:10px}
+  .z-cta{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+  .z-cta.on{opacity:1;pointer-events:auto}
+
+  /* ---------- sections ---------- */
+  section.page{position:relative;z-index:1;padding:110px clamp(16px,5vw,64px)}
+  .sec-head{max-width:1200px;margin:0 auto 54px}
+  .sec-head h2{font-size:clamp(2rem,4.6vw,3.4rem);margin-top:14px}
+  .sec-head p{color:var(--dim);max-width:38em}
+
+  /* ---------- catalog ---------- */
+  .grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:26px}
+  .card{position:relative;background:linear-gradient(170deg,rgba(244,238,223,.065),rgba(244,238,223,.02));
+    border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 24px;
+    transform-style:preserve-3d;will-change:transform;transition:border-color .3s;overflow:hidden}
+  .card:hover{border-color:rgba(228,138,166,.45)}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+    background:radial-gradient(420px 320px at var(--gx,50%) var(--gy,20%),rgba(244,238,223,.10),transparent 60%)}
+  .card:hover::after{opacity:1}
+  .art{display:grid;place-items:center;height:190px;margin-bottom:14px;transform:translateZ(34px)}
+  .art svg{width:158px;height:158px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.45));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .card:hover .art svg{transform:scale(1.09) rotate(-4deg)}
+  .card h3{font-size:1.32rem}
+  .card .lat{font-size:.78rem;color:var(--faint);font-style:italic;margin:2px 0 14px}
+  .opt-label{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin:12px 0 7px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:99px;
+    padding:5px 13px;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:var(--sans)}
+  .chip:hover{border-color:var(--rose);color:var(--ink)}
+  .chip.on{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+  .card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px}
+  .price{font-family:var(--serif);font-size:1.6rem;line-height:1}
+  .price small{display:block;font-family:var(--sans);font-size:.68rem;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+  .price .cur{font-size:.9rem;color:var(--gold)}
+  .add{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 18px;
+    font-size:.86rem;cursor:pointer;transition:all .25s;white-space:nowrap;font-family:var(--sans)}
+  .add:hover{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff;transform:translateY(-2px)}
+  .add.pop{animation:pop .5s}
+  @keyframes pop{30%{transform:scale(.92)}60%{transform:scale(1.06)}}
+
+  /* ---------- perks ---------- */
+  .perks{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+  .perk{border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;background:var(--glass)}
+  .perk .big{font-family:var(--serif);font-size:2.6rem;color:var(--rose);line-height:1}
+  .perk .big i{font-style:normal;font-size:1.2rem;color:var(--gold)}
+  .perk h3{font-size:1.05rem;margin:12px 0 6px;font-family:var(--sans);font-weight:600}
+  .perk p{color:var(--dim);font-size:.9rem;margin:0}
+
+  /* ---------- reveal ---------- */
+  .rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  /* ---------- footer ---------- */
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:60px clamp(16px,5vw,64px) 40px;
+    display:flex;flex-wrap:wrap;gap:36px;justify-content:space-between;color:var(--dim);font-size:.9rem}
+  footer .f-logo{font-family:var(--serif);font-size:1.6rem;color:var(--ink)}
+  footer a{color:var(--dim)}
+  footer .cols{display:flex;gap:60px;flex-wrap:wrap}
+  footer h4{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 10px;font-weight:600}
+  footer p{margin:0 0 6px}
+
+  /* ---------- cart drawer ---------- */
+  .veil{position:fixed;inset:0;background:rgba(5,10,8,.6);backdrop-filter:blur(4px);z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .35s}
+  .veil.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);z-index:90;background:var(--panel);
+    border-left:1px solid var(--line);display:flex;flex-direction:column;
+    transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .drawer.on{transform:none}
+  .drawer header{position:static;display:flex;justify-content:space-between;align-items:center;
+    padding:22px 24px;background:none;border-bottom:1px solid var(--line);backdrop-filter:none}
+  .drawer header h3{font-size:1.3rem}
+  .x{background:none;border:1px solid var(--line);color:var(--ink);border-radius:99px;width:36px;height:36px;
+    cursor:pointer;font-size:1rem;transition:border-color .2s}
+  .x:hover{border-color:var(--rose)}
+  .items{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px}
+  .empty{color:var(--faint);text-align:center;margin-top:60px;font-style:italic;font-family:var(--serif);font-size:1.1rem}
+  .item{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;
+    border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--glass)}
+  .item svg{width:46px;height:46px}
+  .item .nm{font-size:.94rem;font-weight:600}
+  .item .meta{font-size:.78rem;color:var(--faint)}
+  .item .qty{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .qty button{width:24px;height:24px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;line-height:1}
+  .qty button:hover{border-color:var(--rose)}
+  .item .pr{font-family:var(--serif);font-size:1.05rem;text-align:right}
+  .item .rm{background:none;border:none;color:var(--faint);cursor:pointer;font-size:.74rem;letter-spacing:.06em;padding:0;margin-top:6px}
+  .item .rm:hover{color:var(--rose)}
+  .drawer .foot{border-top:1px solid var(--line);padding:20px 24px 26px}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+  .total b{font-family:var(--serif);font-weight:400;font-size:1.7rem}
+  .drawer .btn{width:100%;justify-content:center}
+
+  /* ---------- checkout modal ---------- */
+  .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .3s}
+  .modal.on{opacity:1;pointer-events:auto}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:34px 32px;
+    width:min(440px,100%);transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .modal.on .box{transform:none}
+  .modal h3{font-size:1.6rem;margin-bottom:6px}
+  .modal p.hint{color:var(--dim);font-size:.9rem;margin:0 0 22px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .field input,.field textarea{width:100%;background:rgba(244,238,223,.04);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);padding:12px 14px;font-size:.95rem;font-family:var(--sans);outline:none;transition:border-color .2s}
+  .field input:focus,.field textarea:focus{border-color:var(--rose)}
+  .field input.err{border-color:#d05252}
+  .ok-icon{font-size:3rem;text-align:center;margin-bottom:8px}
+  .modal .btn{width:100%;justify-content:center;margin-top:8px}
+  .pay-row{display:flex;gap:10px;margin-bottom:4px}
+  .pay{flex:1;border:1px solid var(--line);background:rgba(244,238,223,.04);color:var(--dim);border-radius:12px;
+    padding:12px 10px;font-size:.85rem;cursor:pointer;text-align:center;transition:all .2s;font-family:var(--sans)}
+  .pay.on{border-color:var(--rose);color:var(--ink);background:rgba(196,85,123,.14)}
+  .req{border:1px dashed rgba(217,164,65,.55);background:rgba(217,164,65,.07);border-radius:14px;
+    padding:16px;margin:16px 0 6px;text-align:center}
+  .req .cnum{font-family:var(--serif);font-size:1.35rem;letter-spacing:.06em;margin:6px 0}
+  .req .who{font-size:.78rem;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+  .copy{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:99px;
+    padding:7px 16px;font-size:.8rem;cursor:pointer;margin-top:10px;font-family:var(--sans);transition:border-color .2s}
+  .copy:hover{border-color:var(--gold)}
+  .tg-stat{text-align:center;font-size:.85rem;color:var(--dim);margin-top:14px;min-height:1.4em}
+  .tg-stat b{color:var(--jade)}
+  .btn.tg{background:linear-gradient(135deg,#2AABEE,#229ED9);box-shadow:0 10px 30px rgba(42,171,238,.3)}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,80px);z-index:120;
+    background:var(--panel);border:1px solid rgba(228,138,166,.4);color:var(--ink);
+    border-radius:99px;padding:12px 26px;font-size:.9rem;transition:transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none;
+    box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast b{color:var(--rose)}
+
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    #petals{display:none}
+    .zoom{height:auto}
+    .zoom-stage{position:static;height:auto;padding:90px 20px}
+    .z-flower{position:static;transform:none!important;filter:none!important;opacity:1!important;margin:0 auto}
+    .z-cap{position:static;transform:none!important;opacity:1!important;white-space:normal;margin:20px auto;text-align:center}
+    .z-cta{position:static;opacity:1;pointer-events:auto;transform:none}
+    .rv{opacity:1;transform:none}
+  }
+</style>
+
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#home"><b>Гулистон</b><span>цветочный бутик · Душанбе</span></a>
+  <nav>
+    <a href="#catalog">Каталог</a>
+    <a href="#about">Почему мы</a>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <button class="cart-btn" id="cartOpen" aria-label="Открыть корзину">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12l-1.3 12.2a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8L6 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+    Корзина <span class="badge num" id="cartCount">0</span>
+  </button>
+</header>
+
+<section class="hero" id="home">
+  <div class="blob b1" data-depth="30"></div>
+  <div class="blob b2" data-depth="18"></div>
+  <div class="blob b3" data-depth="46"></div>
+  <div class="sprite" id="sp1" data-depth="70" style="left:9%;top:22%;width:120px"></div>
+  <div class="sprite" id="sp2" data-depth="95" style="right:8%;top:30%;width:150px"></div>
+  <div class="sprite" id="sp3" data-depth="55" style="left:16%;bottom:14%;width:95px"></div>
+  <div class="sprite" id="sp4" data-depth="110" style="right:18%;bottom:10%;width:80px"></div>
+  <div class="hero-inner" data-depth="12">
+    <div class="label">Свежие цветы · доставка за 90 минут</div>
+    <h1>Цветы, к которым<br><span class="em">хочется прикоснуться</span></h1>
+    <p class="sub">Собираем букеты на рассвете из цветов, срезанных этим же утром.
+      Выберите сорт, длину стебля и вес букета — остальное сделаем мы.</p>
+    <a class="btn" href="#catalog">Выбрать букет
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
+  </div>
+  <div class="scroll-hint">листайте вниз</div>
+</section>
+
+<div class="zoom" id="zoomWrap">
+  <div class="zoom-stage">
+    <div class="z-flower" id="zFlower"></div>
+    <div class="z-cap" data-c="0.16"><small>шаг первый</small>Вы выбираете <span class="em">цветок</span></div>
+    <div class="z-cap" data-c="0.42"><small>шаг второй</small>Мы срезаем его <span class="em">на рассвете</span></div>
+    <div class="z-cap" data-c="0.68"><small>шаг третий</small>И привозим <span class="em">через 90 минут</span></div>
+    <a class="btn z-cta" id="zCta" href="#catalog">Смотреть каталог</a>
+  </div>
+</div>
+
+<section class="page" id="catalog">
+  <div class="sec-head rv">
+    <div class="label">Каталог</div>
+    <h2>Восемь сортов, <span class="em">один прекраснее другого</span></h2>
+    <p>Цена считается от длины стебля и веса букета. Всё честно: выбираете сантиметры и килограммы — видите итог в сомони сразу.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="page" id="about" style="padding-top:40px">
+  <div class="sec-head rv">
+    <div class="label">Почему Гулистон</div>
+    <h2>Мы просто очень <span class="em">любим цветы</span></h2>
+  </div>
+  <div class="perks">
+    <div class="perk rv"><div class="big num" data-count="90"><i> мин</i></div><h3>Доставка по Душанбе</h3><p>Курьер бережно привезёт букет в течение полутора часов после заказа.</p></div>
+    <div class="perk rv"><div class="big num" data-count="7"><i> дней</i></div><h3>Гарантия свежести</h3><p>Если букет завянет раньше недели — заменим его бесплатно.</p></div>
+    <div class="perk rv"><div class="big num" data-count="4200"><i>+</i></div><h3>Счастливых букетов</h3><p>Собрано нашими флористами с 2021 года. И каждый — как первый.</p></div>
+    <div class="perk rv"><div class="big num" data-count="100"><i> %</i></div><h3>Ручная сборка</h3><p>Никаких конвейеров: каждый букет собирает мастер, у которого есть имя.</p></div>
+  </div>
+</section>
+
+<footer id="contacts">
+  <div>
+    <div class="f-logo">Гулистон</div>
+    <p style="max-width:26em;margin-top:10px">Цветочный бутик в сердце Душанбе.<br>Работаем каждый день с 7:00 до 22:00.</p>
+  </div>
+  <div class="cols">
+    <div>
+      <h4>Контакты</h4>
+      <p>пр. Рудаки, 84, Душанбе</p>
+      <p><a href="tel:+992900000000">+992 90 000-00-00</a></p>
+      <p><a href="mailto:salom@guliston.tj">salom@guliston.tj</a></p>
+    </div>
+    <div>
+      <h4>Покупателям</h4>
+      <p><a href="#catalog">Каталог</a></p>
+      <p><a href="#about">Почему мы</a></p>
+      <p>Оплата переводом на карту или наличными</p>
+    </div>
+  </div>
+</footer>
+
+<div class="veil" id="veil"></div>
+
+<aside class="drawer" id="drawer" aria-label="Корзина">
+  <header><h3>Корзина</h3><button class="x" id="cartClose" aria-label="Закрыть">✕</button></header>
+  <div class="items" id="items"><div class="empty">Пока пусто — сорвите что-нибудь в каталоге 🌸</div></div>
+  <div class="foot">
+    <div class="total"><span style="color:var(--dim)">Итого</span><b class="num" id="total">0 смн</b></div>
+    <button class="btn" id="checkoutBtn">Оформить заказ</button>
+  </div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="box" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================================================================
+   НАСТРОЙКИ МАГАЗИНА — заполните свои данные:
+   1. card / cardName — карта, на которую покупатели переводят деньги.
+   2. tgUser — ваш Telegram-username без @ (кнопка «отправить заказ»).
+   3. botToken + chatId — для АВТОотправки заказа вам в Telegram:
+      • напишите @BotFather → /newbot → скопируйте токен;
+      • напишите своему боту любое сообщение (важно!);
+      • напишите @userinfobot → он покажет ваш chat_id.
+   ================================================================ */
+const SHOP={
+  card:'4713 3800 1015 8539',
+  cardName:'MALIKA.Z.A',
+  tgUser:'lunor141',
+  botToken:'',    // для автоотправки: токен из @BotFather, например '1234567890:AAE...'
+  chatId:''       // для автоотправки: ваш chat_id из @userinfobot
+};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>n.toLocaleString('ru-RU');
+
+/* ================= generative flowers ================= */
+let GID=0;
+function petalRing(cx,cy,n,rIn,len,wid,fill,rot=0,rx=0){
+  let s='';
+  for(let i=0;i<n;i++){
+    const a=rot+i*360/n;
+    s+=`<ellipse cx="${cx}" cy="${cy-rIn-len/2}" rx="${wid}" ry="${len/2}" fill="${fill}"
+        transform="rotate(${a} ${cx} ${cy})" ${rx?`opacity="${rx}"`:''}/>`;
+  }
+  return s;
+}
+function grad(id,c1,c2){return `<radialGradient id="${id}" cx="50%" cy="35%" r="75%">
+  <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>`;}
+
+function flowerSVG(type,c1,c2,c3){
+  const id='g'+(GID++), cx=60,cy=62;
+  let defs=grad(id+'a',c1,c2)+grad(id+'b',c2,c3), body='';
+  const A=`url(#${id}a)`, B=`url(#${id}b)`;
+  switch(type){
+    case 'rose':
+      body=petalRing(cx,cy,9,10,34,13,B,10)+petalRing(cx,cy,8,6,26,11,A,32)
+          +petalRing(cx,cy,6,2,18,9,B,5)+petalRing(cx,cy,5,0,11,6,A,50)
+          +`<circle cx="${cx}" cy="${cy}" r="5.5" fill="${c3}"/>`;
+      break;
+    case 'tulip':
+      body=`<path d="M38 78 Q34 40 48 30 Q56 44 56 66 Z" fill="${B}"/>
+            <path d="M82 78 Q86 40 72 30 Q64 44 64 66 Z" fill="${B}"/>
+            <path d="M42 80 Q60 18 78 80 Q60 96 42 80Z" fill="${A}"/>`;
+      break;
+    case 'peony':
+      body=petalRing(cx,cy,11,12,32,12,B,0,.9)+petalRing(cx,cy,9,7,26,11,A,16)
+          +petalRing(cx,cy,8,3,20,9,B,40)+petalRing(cx,cy,7,0,14,7,A,8)
+          +petalRing(cx,cy,5,0,8,5,B,30)+`<circle cx="${cx}" cy="${cy}" r="4" fill="${c3}"/>`;
+      break;
+    case 'orchid':
+      body=petalRing(cx,cy,5,4,32,14,A,36)
+          +`<ellipse cx="${cx}" cy="${cy+11}" rx="12" ry="9" fill="${B}"/>
+            <ellipse cx="${cx}" cy="${cy+8}" rx="6" ry="5" fill="${c3}"/>
+            <circle cx="${cx}" cy="${cy}" r="4.5" fill="${c3}"/>`;
+      break;
+    case 'lily':
+      body=petalRing(cx,cy,6,4,40,10,A,0)+petalRing(cx,cy,6,2,26,6,B,30)
+          +`<g stroke="${c3}" stroke-width="2" stroke-linecap="round">
+             <line x1="${cx}" y1="${cy}" x2="${cx+12}" y2="${cy-16}"/>
+             <line x1="${cx}" y1="${cy}" x2="${cx-12}" y2="${cy-14}"/>
+             <line x1="${cx}" y1="${cy}" x2="${cx+2}" y2="${cy-19}"/></g>`;
+      break;
+    case 'chrys':
+      body=petalRing(cx,cy,18,10,32,5,B,0)+petalRing(cx,cy,16,6,26,5,A,11)
+          +petalRing(cx,cy,14,2,18,4,B,25)+petalRing(cx,cy,10,0,11,4,A,7)
+          +`<circle cx="${cx}" cy="${cy}" r="6" fill="${c3}"/>`;
+      break;
+    case 'iris':
+      body=petalRing(cx,cy,3,6,36,15,A,0)+petalRing(cx,cy,3,2,30,12,B,60)
+          +petalRing(cx,cy,3,0,16,6,c3,60,.85)+`<circle cx="${cx}" cy="${cy}" r="4" fill="${c3}"/>`;
+      break;
+    case 'hydra':{
+      let fl='';
+      const pts=[[0,0],[-20,-14],[20,-12],[-13,16],[16,17],[2,-24],[-26,4],[27,6]];
+      pts.forEach(([dx,dy],i)=>{
+        fl+=petalRing(cx+dx,cy+dy,4,1,12,6,i%2?A:B,45*(i%2))
+           +`<circle cx="${cx+dx}" cy="${cy+dy}" r="2.4" fill="${c3}"/>`;
+      });
+      body=fl; break;}
+  }
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+    <defs>${defs}</defs>${body}</svg>`;
+}
+
+/* ================= catalog data ================= */
+const CM=[40,50,60,70], KG=[0.5,1,1.5,2,3];
+const CMK={40:.85,50:1,60:1.2,70:1.45};
+const PRODUCTS=[
+  {id:'rose',  type:'rose',  name:'Роза «Гранд При»',   lat:'Rosa grandiflora',      base:260, c:['#E8607F','#9E2648','#5C1029']},
+  {id:'peony', type:'peony', name:'Пион «Сара Бернар»', lat:'Paeonia lactiflora',    base:340, c:['#F6B6C8','#DE7395','#8F3D5C']},
+  {id:'tulip', type:'tulip', name:'Тюльпан «Аврора»',   lat:'Tulipa gesneriana',     base:180, c:['#F0A24A','#D95B3A','#7E2A18']},
+  {id:'orchid',type:'orchid',name:'Орхидея «Луноцвет»', lat:'Phalaenopsis amabilis', base:420, c:['#EAD9F5','#B57FD6','#5E3283']},
+  {id:'lily',  type:'lily',  name:'Лилия «Каса Бланка»',lat:'Lilium candidum',       base:290, c:['#F7F1DE','#DEC98F','#A98B3F']},
+  {id:'chrys', type:'chrys', name:'Хризантема «Луна»',  lat:'Chrysanthemum morifolium',base:160,c:['#F5DE8C','#DBA83C','#8A5E14']},
+  {id:'iris',  type:'iris',  name:'Ирис «Сапфир»',      lat:'Iris germanica',        base:210, c:['#8FA7E8','#4A5FB8','#22307A']},
+  {id:'hydra', type:'hydra', name:'Гортензия «Небо»',   lat:'Hydrangea macrophylla', base:310, c:['#BFD7F0','#7FA8DC','#3F5F94']},
+];
+const price=(p,cm,kg)=>Math.round(p.base*CMK[cm]*kg);
+const state={}; PRODUCTS.forEach(p=>state[p.id]={cm:50,kg:1});
+
+function chipRow(list,cur,attr,unit){
+  return list.map(v=>`<button class="chip num${v===cur?' on':''}" data-${attr}="${v}">${v} ${unit}</button>`).join('');
+}
+function renderGrid(){
+  $('#grid').innerHTML=PRODUCTS.map(p=>{
+    const s=state[p.id];
+    return `<div class="card rv" data-id="${p.id}">
+      <div class="art">${flowerSVG(p.type,p.c[0],p.c[1],p.c[2])}</div>
+      <h3>${p.name}</h3><div class="lat">${p.lat}</div>
+      <div class="opt-label">Длина стебля</div><div class="chips" data-opt="cm">${chipRow(CM,s.cm,'cm','см')}</div>
+      <div class="opt-label">Вес букета</div><div class="chips" data-opt="kg">${chipRow(KG,s.kg,'kg','кг')}</div>
+      <div class="card-foot">
+        <div class="price num"><small>итого</small><span data-price>${fmt(price(p,s.cm,s.kg))}</span> <span class="cur">смн</span></div>
+        <button class="add">В корзину</button>
+      </div></div>`;
+  }).join('');
+}
+renderGrid();
+
+$('#grid').addEventListener('click',e=>{
+  const card=e.target.closest('.card'); if(!card)return;
+  const p=PRODUCTS.find(x=>x.id===card.dataset.id), s=state[p.id];
+  const chip=e.target.closest('.chip');
+  if(chip){
+    if(chip.dataset.cm)s.cm=+chip.dataset.cm;
+    if(chip.dataset.kg)s.kg=+chip.dataset.kg;
+    chip.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===chip));
+    card.querySelector('[data-price]').textContent=fmt(price(p,s.cm,s.kg));
+  }
+  if(e.target.closest('.add')){
+    addToCart(p,s.cm,s.kg);
+    const b=e.target.closest('.add');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+  }
+});
+
+/* ================= cart ================= */
+const cart=[];
+function addToCart(p,cm,kg){
+  const found=cart.find(i=>i.id===p.id&&i.cm===cm&&i.kg===kg);
+  if(found)found.qty++;else cart.push({id:p.id,cm,kg,qty:1});
+  syncCart();
+  toast(`<b>${p.name}</b> — в корзине`);
+}
+function syncCart(){
+  const n=cart.reduce((a,i)=>a+i.qty,0);
+  $('#cartCount').textContent=n;
+  const box=$('#items');
+  if(!cart.length){box.innerHTML='<div class="empty">Пока пусто — сорвите что-нибудь в каталоге 🌸</div>';}
+  else box.innerHTML=cart.map((i,idx)=>{
+    const p=PRODUCTS.find(x=>x.id===i.id);
+    return `<div class="item">
+      <div>${flowerSVG(p.type,p.c[0],p.c[1],p.c[2])}</div>
+      <div><div class="nm">${p.name}</div>
+        <div class="meta num">${i.cm} см · ${i.kg} кг</div>
+        <div class="qty num"><button data-q="-1" data-i="${idx}" aria-label="Меньше">−</button>${i.qty}<button data-q="1" data-i="${idx}" aria-label="Больше">+</button></div>
+      </div>
+      <div><div class="pr num">${fmt(price(p,i.cm,i.kg)*i.qty)} смн</div>
+        <button class="rm" data-rm="${idx}">убрать</button></div>
+    </div>`;
+  }).join('');
+  $('#total').textContent=fmt(cart.reduce((a,i)=>a+price(PRODUCTS.find(x=>x.id===i.id),i.cm,i.kg)*i.qty,0))+' смн';
+}
+syncCart();
+$('#items').addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]'), rm=e.target.closest('[data-rm]');
+  if(q){const it=cart[+q.dataset.i];it.qty+=+q.dataset.q;if(it.qty<1)cart.splice(+q.dataset.i,1);syncCart();}
+  if(rm){cart.splice(+rm.dataset.rm,1);syncCart();}
+});
+
+const drawer=$('#drawer'),veil=$('#veil');
+const openCart=()=>{drawer.classList.add('on');veil.classList.add('on');};
+const closeAll=()=>{drawer.classList.remove('on');veil.classList.remove('on');$('#modal').classList.remove('on');};
+$('#cartOpen').onclick=openCart;
+$('#cartClose').onclick=closeAll;
+veil.onclick=closeAll;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+
+/* ================= checkout ================= */
+const cartTotal=()=>cart.reduce((a,i)=>a+price(PRODUCTS.find(x=>x.id===i.id),i.cm,i.kg)*i.qty,0);
+function orderText(num,items,total,name,phone,addr,pay){
+  const lines=items.map(i=>{
+    const p=PRODUCTS.find(x=>x.id===i.id);
+    return `• ${p.name} — ${i.cm} см · ${i.kg} кг × ${i.qty} шт = ${fmt(price(p,i.cm,i.kg)*i.qty)} смн`;
+  }).join('\n');
+  return `🌷 НОВЫЙ ЗАКАЗ ${num}\n\n${lines}\n\n💰 Итого: ${fmt(total)} смн`+
+    `\n💳 Оплата: ${pay==='card'?'перевод на карту':'наличными курьеру'}`+
+    `\n👤 Имя: ${name}\n📞 Телефон: ${phone}\n📍 Доставка: ${addr}`;
+}
+function sendTG(text,cb){
+  if(!SHOP.botToken||!SHOP.chatId){cb('skip');return;}
+  fetch('https://api.telegram.org/bot'+SHOP.botToken+'/sendMessage',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:SHOP.chatId,text})
+  }).then(r=>cb(r.ok?'ok':'fail')).catch(()=>cb('fail'));
+}
+$('#checkoutBtn').onclick=()=>{
+  if(!cart.length){toast('Корзина пуста — сначала выберите цветы');return;}
+  const canCard=!!SHOP.card;
+  $('#modalBox').innerHTML=`
+    <h3>Оформление <span class="em">заказа</span></h3>
+    <p class="hint">Курьер приедет в течение 90 минут.</p>
+    <div class="field"><label>Ваше имя</label><input id="fName" autocomplete="name" placeholder="Фируза"></div>
+    <div class="field"><label>Телефон</label><input id="fPhone" autocomplete="tel" inputmode="tel" placeholder="+992 __ ___-__-__"></div>
+    <div class="field"><label>Адрес доставки</label><input id="fAddr" placeholder="Душанбе, ул. …"></div>
+    <div class="opt-label" style="margin-top:16px">Способ оплаты</div>
+    <div class="pay-row">
+      ${canCard?'<button class="pay on" data-pay="card">💳 Перевод на карту</button>':''}
+      <button class="pay${canCard?'':' on'}" data-pay="cash">💵 Наличными курьеру</button>
+    </div>
+    <button class="btn" id="confirmBtn">Подтвердить — <span class="num">${fmt(cartTotal())} смн</span></button>`;
+  $('#modal').classList.add('on');veil.classList.add('on');
+  $$('.pay').forEach(b=>b.onclick=()=>$$('.pay').forEach(x=>x.classList.toggle('on',x===b)));
+  $('#confirmBtn').onclick=()=>{
+    let ok=true;
+    ['fName','fPhone','fAddr'].forEach(id=>{const f=$('#'+id);f.classList.toggle('err',!f.value.trim());if(!f.value.trim())ok=false;});
+    if(!ok)return;
+    const num='ГЛ-'+Math.floor(1000+Math.random()*9000);
+    const name=$('#fName').value.trim(), phone=$('#fPhone').value.trim(), addr=$('#fAddr').value.trim();
+    const pay=$('.pay.on')?.dataset.pay||'cash';
+    const total=cartTotal(), items=cart.map(i=>({...i}));
+    cart.length=0;syncCart();
+
+    const bindCopy=()=>{const b=$('#copyCard');if(b)b.onclick=()=>{
+      const raw=SHOP.card.replace(/\s/g,'');
+      (navigator.clipboard?navigator.clipboard.writeText(raw):Promise.reject())
+        .then(()=>toast('Номер карты <b>скопирован</b>'))
+        .catch(()=>toast('Не удалось скопировать — перепишите вручную'));
+    };};
+    const reqHTML=`
+      <div class="req">
+        <div class="who">переведите ${fmt(total)} смн на карту</div>
+        <div class="cnum num">${SHOP.card}</div>
+        ${SHOP.cardName?`<div class="who">${SHOP.cardName}</div>`:''}
+        <button class="copy" id="copyCard">Скопировать номер</button>
+      </div>`;
+
+    /* финальный экран: заказ принят + отправка в Telegram */
+    const showDone=(payNote,extraHint)=>{
+      const text=orderText(num,items,total,name,phone,addr,pay)+(payNote?'\n'+payNote:'');
+      $('#modalBox').innerHTML=`
+        <div class="ok-icon">🌷</div>
+        <h3 style="text-align:center">Заказ <span class="em num">${num}</span> принят!</h3>
+        <p class="hint" style="text-align:center;margin-bottom:6px">${name}, флорист позвонит вам для подтверждения.</p>
+        <div class="tg-stat" id="tgStat"></div>
+        <button class="btn" id="doneBtn">Готово</button>`;
+      $('#doneBtn').onclick=closeAll;
+      const stat=$('#tgStat');
+      stat.textContent='Отправляем заказ флористу…';
+      sendTG(text,res=>{
+        if(res==='ok'){stat.innerHTML='<b>✓</b> Заказ отправлен флористу в Telegram';return;}
+        if(SHOP.tgUser){
+          const a=document.createElement('a');
+          a.className='btn tg';a.style.marginTop='4px';a.target='_blank';a.rel='noopener';
+          a.href='https://t.me/'+SHOP.tgUser+'?text='+encodeURIComponent(text);
+          a.textContent='Отправить заказ в Telegram ➤';
+          stat.after(a);
+          stat.innerHTML=(extraHint?extraHint+'<br>':'')+'Нажмите кнопку — заказ уже вписан в сообщение:';
+        } else {
+          stat.textContent=res==='fail'?'Не удалось отправить в Telegram — мы перезвоним вам по телефону.':'';
+        }
+      });
+    };
+
+    if(pay==='card'&&SHOP.card){
+      /* если настроен бот — заказ сразу уходит с пометкой «ожидает оплаты» */
+      sendTG(orderText(num,items,total,name,phone,addr,pay)+'\n⏳ ОЖИДАЕТ ОПЛАТЫ',()=>{});
+      /* шаг 1: реквизиты */
+      $('#modalBox').innerHTML=`
+        <h3>Оплата <span class="em">заказа ${num}</span></h3>
+        <p class="hint">Переведите точную сумму через приложение вашего банка — и мы сразу начнём собирать букет.</p>
+        ${reqHTML}
+        <button class="btn" id="paidBtn" style="margin-top:14px">Я перевёл(а) ${fmt(total)} смн ✓</button>
+        <p class="hint" style="text-align:center;margin:10px 0 0;font-size:.8rem">Флорист сверит поступление перед отправкой букета.</p>`;
+      bindCopy();
+      /* шаг 2: подтверждение оплаты */
+      $('#paidBtn').onclick=()=>{
+        if(SHOP.botToken&&SHOP.chatId){
+          $('#modalBox').innerHTML=`
+            <h3>Подтвердите <span class="em">оплату</span></h3>
+            <p class="hint">Прикрепите скриншот чека перевода — он уйдёт флористу вместе с заказом.</p>
+            <div class="field"><label>Скриншот чека</label><input type="file" id="fReceipt" accept="image/*"></div>
+            <button class="btn" id="sendReceiptBtn">Отправить чек и заказ</button>
+            <div class="tg-stat" id="rStat"></div>`;
+          $('#sendReceiptBtn').onclick=()=>{
+            const f=$('#fReceipt').files[0];
+            if(!f){toast('Прикрепите скриншот чека');return;}
+            $('#rStat').textContent='Отправляем чек…';
+            const cap=orderText(num,items,total,name,phone,addr,pay)+'\n✅ ОПЛАЧЕНО — ЧЕК ПРИКРЕПЛЁН';
+            const fd=new FormData();
+            fd.append('chat_id',SHOP.chatId);fd.append('photo',f);fd.append('caption',cap);
+            fetch('https://api.telegram.org/bot'+SHOP.botToken+'/sendPhoto',{method:'POST',body:fd})
+              .then(r=>{
+                if(!r.ok)throw 0;
+                $('#modalBox').innerHTML=`
+                  <div class="ok-icon">🌷</div>
+                  <h3 style="text-align:center">Заказ <span class="em num">${num}</span> оплачен!</h3>
+                  <p class="hint" style="text-align:center">Чек и заказ у флориста. ${name}, вам позвонят для подтверждения.</p>
+                  <button class="btn" id="doneBtn">Готово</button>`;
+                $('#doneBtn').onclick=closeAll;
+              })
+              .catch(()=>showDone('✅ КЛИЕНТ ПОДТВЕРДИЛ ПЕРЕВОД (чек не загрузился — попросите в чате)',''));
+          };
+        } else {
+          showDone('✅ КЛИЕНТ ПОДТВЕРДИЛ ПЕРЕВОД — сверьте поступление и попросите чек в чате',
+                   '<b>Важно:</b> прикрепите в чате скриншот чека.');
+        }
+      };
+    } else {
+      showDone('','');
+    }
+  };
+};
+
+/* ================= toast ================= */
+let toastT;
+function toast(html){
+  const t=$('#toast');t.innerHTML=html;t.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+/* ================= hero sprites ================= */
+const heroFlowers=[['peony','#F6B6C8','#DE7395','#8F3D5C'],['rose','#E8607F','#9E2648','#5C1029'],
+                   ['chrys','#F5DE8C','#DBA83C','#8A5E14'],['iris','#8FA7E8','#4A5FB8','#22307A']];
+['sp1','sp2','sp3','sp4'].forEach((id,i)=>{const el=$('#'+id);if(el)el.innerHTML=flowerSVG(...heroFlowers[i]);});
+$('#zFlower').innerHTML=flowerSVG('peony','#F6B6C8','#DE7395','#8F3D5C');
+
+/* ================= reveal on scroll ================= */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+$$('.rv').forEach(el=>io.observe(el));
+
+/* ================= counters ================= */
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  const el=e.target,end=+el.dataset.count,unit=el.querySelector('i'),t0=performance.now();
+  (function tick(t){const p=Math.min(1,(t-t0)/1400),v=Math.round(end*(1-Math.pow(1-p,3)));
+    el.childNodes[0].nodeValue=fmt(v);if(p<1)requestAnimationFrame(tick);})(t0);
+}),{threshold:.6});
+if(!REDUCED)$$('.perk .big').forEach(el=>{el.insertBefore(document.createTextNode('0'),el.firstChild);cio.observe(el);});
+else $$('.perk .big').forEach(el=>el.insertBefore(document.createTextNode(fmt(+el.dataset.count)),el.firstChild));
+
+/* ================= tilt cards ================= */
+if(!REDUCED&&matchMedia('(hover:hover)').matches){
+  $('#grid').addEventListener('pointermove',e=>{
+    const card=e.target.closest('.card');if(!card)return;
+    const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    card.style.transform=`rotateY(${(x-.5)*10}deg) rotateX(${(0.5-y)*10}deg) translateZ(6px)`;
+    card.style.setProperty('--gx',x*100+'%');card.style.setProperty('--gy',y*100+'%');
+  });
+  $('#grid').addEventListener('pointerout',e=>{
+    const card=e.target.closest('.card');
+    if(card&&!card.contains(e.relatedTarget))card.style.transform='';
+  });
+  $$('.card').forEach(c=>c.style.transition='border-color .3s, transform .35s cubic-bezier(.2,.8,.2,1)');
+}
+
+/* ================= smooth rAF scene: parallax + zoom ================= */
+const lerp=(a,b,t)=>a+(b-a)*t;
+let mx=0,my=0,smx=0,smy=0,sy=scrollY,ssy=scrollY;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
+addEventListener('scroll',()=>{sy=scrollY;},{passive:true});
+
+const hero=$('.hero'),layers=$$('[data-depth]');
+const zoomWrap=$('#zoomWrap'),zF=$('#zFlower'),caps=$$('.z-cap'),zCta=$('#zCta');
+
+function frame(){
+  smx=lerp(smx,mx,.06);smy=lerp(smy,my,.06);ssy=lerp(ssy,sy,.12);
+  /* hero parallax (mouse + scroll drift) */
+  const hh=hero.offsetHeight,hp=Math.min(1.2,ssy/hh);
+  layers.forEach(el=>{
+    const d=+el.dataset.depth;
+    el.style.transform=`translate3d(${(-smx*d).toFixed(2)}px, ${(-smy*d - hp*d*1.6).toFixed(2)}px, 0)`;
+  });
+  /* zoom flythrough */
+  const top=zoomWrap.offsetTop, span=zoomWrap.offsetHeight-innerHeight;
+  const p=Math.max(0,Math.min(1,(ssy-top)/span));
+  if(p>0&&p<1.001){
+    const z=-1200+p*1290;               /* flower approaches camera */
+    zF.style.transform=`translate(-50%,-50%) translateZ(${z}px) rotate(${p*24}deg)`;
+    zF.style.opacity=Math.min(1,p*3).toFixed(2);
+    zF.style.filter=`blur(${Math.max(0,(1-p)*7-1).toFixed(1)}px)`;
+    caps.forEach(c=>{
+      const local=(p-+c.dataset.c)/.15, cz=local*760;
+      c.style.transform=`translate(-50%,-50%) translateZ(${cz}px)`;
+      c.style.opacity=Math.max(0,1-Math.abs(local)*1.1).toFixed(2);
+    });
+    zCta.classList.toggle('on',p>.88);
+  }
+  requestAnimationFrame(frame);
+}
+if(!REDUCED)requestAnimationFrame(frame);
+
+/* ================= falling petals canvas ================= */
+const cv=$('#petals'),ctx=cv.getContext('2d');
+let W,H,petals=[];
+function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+  cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+resize();addEventListener('resize',resize);
+const PCOLORS=['rgba(228,138,166,.5)','rgba(222,115,149,.42)','rgba(246,182,200,.36)','rgba(217,164,65,.28)'];
+function newPetal(top){
+  return {x:Math.random()*W, y:top?-20:Math.random()*H, s:(5+Math.random()*9)*devicePixelRatio,
+    vy:(0.35+Math.random()*0.7)*devicePixelRatio, sway:Math.random()*Math.PI*2,
+    sv:0.005+Math.random()*0.012, rot:Math.random()*Math.PI, rv:(Math.random()-.5)*.02,
+    c:PCOLORS[Math.random()*PCOLORS.length|0]};
+}
+for(let i=0;i<34;i++)petals.push(newPetal(false));
+function drawPetals(){
+  ctx.clearRect(0,0,W,H);
+  petals.forEach((pt,i)=>{
+    pt.sway+=pt.sv;pt.y+=pt.vy;pt.x+=Math.sin(pt.sway)*0.6*devicePixelRatio;pt.rot+=pt.rv;
+    if(pt.y>H+30)petals[i]=newPetal(true);
+    ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(pt.rot);
+    ctx.fillStyle=pt.c;ctx.beginPath();
+    ctx.ellipse(0,0,pt.s,pt.s*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  if(!document.hidden)requestAnimationFrame(drawPetals);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!REDUCED)requestAnimationFrame(drawPetals);});
+if(!REDUCED)requestAnimationFrame(drawPetals);
+</script>
